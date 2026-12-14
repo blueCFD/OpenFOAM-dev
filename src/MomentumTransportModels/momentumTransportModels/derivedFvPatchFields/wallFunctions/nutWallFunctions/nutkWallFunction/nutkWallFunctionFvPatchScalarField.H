@@ -57,8 +57,8 @@ SourceFiles
 #ifndef nutkWallFunctionFvPatchScalarField_H
 #define nutkWallFunctionFvPatchScalarField_H
 
-#include "NutkWallFunctionFvPatchScalarField.T.H"
 #include "smoothWallFunction.H"
+#include "NutkWallFunctionFvPatchScalarField.T.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
