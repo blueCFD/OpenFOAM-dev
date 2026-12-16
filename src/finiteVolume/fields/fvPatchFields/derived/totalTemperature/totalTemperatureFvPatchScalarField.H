@@ -33,8 +33,7 @@ Usage
         U            | Velocity field name     | no          | U
         phi          | Flux field name         | no          | phi
         psi          | Compressibility field name | no       | psi
-        gamma        | ratio of specific heats (Cp/Cv) | yes |
-        T0           | reference temperature   | yes         |
+        T0           | Reference temperature DimensionedFieldFunction | yes |
     \endtable
 
     Example of the boundary condition specification:
@@ -58,6 +57,7 @@ See also
 #define totalTemperatureFvPatchScalarField_H
 
 #include "fixedValueFvPatchFields.H"
+#include "FunctionalDimensionedFieldFwd.T.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -75,19 +75,22 @@ class totalTemperatureFvPatchScalarField
     // Private Data
 
         //- Name of the velocity field
-        word UName_;
+        const word UName_;
 
         //- Name of the flux transporting the field
-        word phiName_;
+        const word phiName_;
 
         //- Name of the compressibility field used to calculate the wave speed
-        word psiName_;
+        const word psiName_;
 
-        //- Heat capacity ratio
-        scalar gamma_;
+        //- Name of Cp field derived from psiName_
+        const word CpName_;
+
+        //- Name of Cv field derived from psiName_
+        const word CvName_;
 
         //- Reference temperature
-        scalarField T0_;
+        autoPtr<FunctionalDimensionedField<scalar, fvPatch>> T0_;
 
 
 public:
@@ -143,21 +146,6 @@ public:
 
 
     // Member Functions
-
-        // Access
-
-            //- Return the reference temperature
-            const scalarField& T0() const
-            {
-                return T0_;
-            }
-
-            //- Return reference to the temperature to allow adjustment
-            scalarField& T0()
-            {
-                return T0_;
-            }
-
 
         // Mapping functions
 
