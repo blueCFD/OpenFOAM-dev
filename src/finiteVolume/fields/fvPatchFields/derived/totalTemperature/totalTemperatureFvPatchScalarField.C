@@ -24,7 +24,6 @@ License
 \*---------------------------------------------------------------------------*/
 
 #include "totalTemperatureFvPatchScalarField.H"
-#include "FunctionalDimensionedField.T.H"
 #include "fieldMapper.H"
 #include "volFields.H"
 #include "surfaceFields.H"
@@ -45,17 +44,7 @@ Foam::totalTemperatureFvPatchScalarField::totalTemperatureFvPatchScalarField
     psiName_(dict.lookupOrDefault<word>("psi", "psi")),
     CpName_(IOobject::groupName("Cp", IOobject::group(psiName_))),
     CvName_(IOobject::groupName("Cv", IOobject::group(psiName_))),
-    T0_
-    (
-        new FunctionalDimensionedField<scalar, fvPatch>
-        (
-            iF.name(),
-            "T0",
-            p,
-            dimensions::temperature,
-            dict
-        )
-    )
+    T0_(iF.name(), "T0", p, dimensions::temperature, dict)
 {
     if (dict.found("value"))
     {
@@ -73,43 +62,35 @@ Foam::totalTemperatureFvPatchScalarField::totalTemperatureFvPatchScalarField
 
 Foam::totalTemperatureFvPatchScalarField::totalTemperatureFvPatchScalarField
 (
-    const totalTemperatureFvPatchScalarField& ptf,
+    const totalTemperatureFvPatchScalarField& psf,
     const fvPatch& p,
     const DimensionedField<scalar, fvMesh>& iF,
     const fieldMapper& mapper
 )
 :
-    fixedValueFvPatchScalarField(ptf, p, iF, mapper),
-    UName_(ptf.UName_),
-    phiName_(ptf.phiName_),
-    psiName_(ptf.psiName_),
-    CpName_(ptf.CpName_),
-    CvName_(ptf.CvName_),
-    T0_
-    (
-        new FunctionalDimensionedField<scalar, fvPatch>
-        (
-            ptf.T0_(),
-            p,
-            mapper
-        )
-    )
+    fixedValueFvPatchScalarField(psf, p, iF, mapper),
+    UName_(psf.UName_),
+    phiName_(psf.phiName_),
+    psiName_(psf.psiName_),
+    CpName_(psf.CpName_),
+    CvName_(psf.CvName_),
+    T0_(psf.T0_, p, mapper)
 {}
 
 
 Foam::totalTemperatureFvPatchScalarField::totalTemperatureFvPatchScalarField
 (
-    const totalTemperatureFvPatchScalarField& ptf,
+    const totalTemperatureFvPatchScalarField& psf,
     const DimensionedField<scalar, fvMesh>& iF
 )
 :
-    fixedValueFvPatchScalarField(ptf, iF),
-    UName_(ptf.UName_),
-    phiName_(ptf.phiName_),
-    psiName_(ptf.psiName_),
-    CpName_(ptf.CpName_),
-    CvName_(ptf.CvName_),
-    T0_(new FunctionalDimensionedField<scalar, fvPatch>(ptf.T0_()))
+    fixedValueFvPatchScalarField(psf, iF),
+    UName_(psf.UName_),
+    phiName_(psf.phiName_),
+    psiName_(psf.psiName_),
+    CpName_(psf.CpName_),
+    CvName_(psf.CvName_),
+    T0_(psf.T0_)
 {}
 
 
@@ -117,26 +98,26 @@ Foam::totalTemperatureFvPatchScalarField::totalTemperatureFvPatchScalarField
 
 void Foam::totalTemperatureFvPatchScalarField::map
 (
-    const fvPatchScalarField& ptf,
+    const fvPatchScalarField& psf,
     const fieldMapper& mapper
 )
 {
-    fixedValueFvPatchScalarField::map(ptf, mapper);
+    fixedValueFvPatchScalarField::map(psf, mapper);
 
-    const totalTemperatureFvPatchScalarField& tiptf =
-        refCast<const totalTemperatureFvPatchScalarField>(ptf);
+    const totalTemperatureFvPatchScalarField& tipsf =
+        refCast<const totalTemperatureFvPatchScalarField>(psf);
 
-    T0_->map(tiptf.T0_(), mapper);
+    T0_.map(tipsf.T0_, mapper);
 }
 
 
 void Foam::totalTemperatureFvPatchScalarField::reset
 (
-    const fvPatchScalarField& ptf
+    const fvPatchScalarField& psf
 )
 {
-    fixedValueFvPatchScalarField::reset(ptf);
-    T0_->reset();
+    fixedValueFvPatchScalarField::reset(psf);
+    T0_.reset();
 }
 
 
@@ -147,7 +128,7 @@ void Foam::totalTemperatureFvPatchScalarField::updateCoeffs()
         return;
     }
 
-    T0_->update();
+    T0_.update();
 
     const fvPatchVectorField& Up =
         patch().lookupPatchField<volVectorField, vector>(UName_);
@@ -169,7 +150,7 @@ void Foam::totalTemperatureFvPatchScalarField::updateCoeffs()
 
     operator==
     (
-        T0_().primitiveField()/(1.0 + 0.5*psip*gM1ByG*neg(phip)*magSqr(Up))
+        T0_.primitiveField()/(1.0 + 0.5*psip*gM1ByG*neg(phip)*magSqr(Up))
     );
 
     fixedValueFvPatchScalarField::updateCoeffs();
@@ -182,7 +163,7 @@ void Foam::totalTemperatureFvPatchScalarField::write(Ostream& os) const
     writeEntryIfDifferent<word>(os, "U", "U", UName_);
     writeEntryIfDifferent<word>(os, "phi", "phi", phiName_);
     writeEntryIfDifferent<word>(os, "psi", "psi", psiName_);
-    writeEntry(os, T0_());
+    writeEntry(os, T0_);
     writeEntry(os, "value", *this);
 }
 

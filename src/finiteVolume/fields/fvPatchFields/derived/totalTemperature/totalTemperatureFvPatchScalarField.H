@@ -33,7 +33,7 @@ Usage
         U            | Velocity field name     | no          | U
         phi          | Flux field name         | no          | phi
         psi          | Compressibility field name | no       | psi
-        T0           | Reference temperature DimensionedFieldFunction | yes |
+        T0           | Total temperature FunctionalDimensionedField | yes |
     \endtable
 
     Example of the boundary condition specification:
@@ -57,7 +57,7 @@ See also
 #define totalTemperatureFvPatchScalarField_H
 
 #include "fixedValueFvPatchFields.H"
-#include "FunctionalDimensionedFieldFwd.T.H"
+#include "FunctionalDimensionedField.T.H"
 
 // * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * * //
 
@@ -89,8 +89,8 @@ class totalTemperatureFvPatchScalarField
         //- Name of Cv field derived from psiName_
         const word CvName_;
 
-        //- Reference temperature
-        autoPtr<FunctionalDimensionedField<scalar, fvPatch>> T0_;
+        //- External temperature
+        FunctionalDimensionedField<scalar, fvPatch> T0_;
 
 
 public:
